@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser enforces this: the page cannot send your data anywhere with fetch, XHR, WebSocket or forms. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>fin_ai · private probability analyst</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>fin_ai</h1>
+    <p>Probability bands for prices and cash flows, from your own spreadsheets.</p>
+  </div>
+  <p class="private">Runs entirely in this browser tab. Your file is never uploaded, and no outside AI sees it.</p>
+</header>
+
+<main>
+  <section id="load" class="card">
+    <label id="drop" for="file">
+      <strong>Drop any spreadsheet here, or click to choose</strong>
+      <span>Excel (.xlsx, .xls, .xlsm, .xlsb), CSV, TSV, ODS and fincore table exports</span>
+    </label>
+    <input type="file" id="file" class="vh">
+    <p class="samples">No file handy? Try synthetic data:
+      <button type="button" data-sample="price">share price</button>
+      <button type="button" data-sample="ledger">fincore ledger</button>
+    </p>
+    <p id="status" role="status"></p>
+  </section>
+
+  <section id="setup" class="card" hidden>
+    <h2>What to analyse</h2>
+    <div class="controls">
+      <label>Sheet<select id="sheet"></select></label>
+      <label>Value<select id="value"></select></label>
+      <label>Date<select id="date"></select></label>
+      <label>Split by<select id="group"></select></label>
+      <label>Series<select id="groupValue"></select></label>
+      <label>Rows on the same day<select id="agg"><option value="last">take the last</option><option value="sum">add them up</option><option value="mean">average</option><option value="none">keep all</option></select></label>
+      <label>Debit / credit column<select id="sign"></select></label>
+      <label>Treat values as<select id="transform"><option value="auto">decide for me</option><option value="log">prices (% moves)</option><option value="diff">balances (absolute moves)</option><option value="level">per-period amounts</option></select></label>
+      <label>Model<select id="model"></select></label>
+      <label>Steps ahead<input id="horizon" type="number" min="1" max="750" value="20"></label>
+      <label class="check"><input id="transpose" type="checkbox">Periods run across columns</label>
+    </div>
+    <p id="notes" class="muted"></p>
+  </section>
+
+  <div id="results" hidden>
+    <section class="card agent">
+      <h2>Ask the analyst</h2>
+      <div id="chat" aria-live="polite"></div>
+      <div id="chips"></div>
+      <form id="ask">
+        <input id="question" autocomplete="off" placeholder="e.g. probability it goes above 1500 in 2 weeks" aria-label="Your question">
+        <button type="submit">Ask</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 id="chartTitle">Probability band</h2>
+      <p class="legend"><span class="k hist"></span>history <span class="k med"></span>median <span class="k b50"></span>50% <span class="k b80"></span>80% <span class="k b95"></span>95%</p>
+      <div id="chart"></div>
+      <details><summary>Band values as a table</summary><div id="bandTable" class="scroll"></div></details>
+      <p><button type="button" id="download">Download bands as CSV</button></p>
+    </section>
+
+    <section class="card">
+      <h2>Model check</h2>
+      <p class="muted" id="btNote"></p>
+      <div id="btTable" class="scroll"></div>
+    </section>
+
+    <section class="card">
+      <h2>Data overview</h2>
+      <div id="overview" class="scroll"></div>
+      <details><summary>First 20 rows</summary><div id="preview" class="scroll"></div></details>
+    </section>
+  </div>
+</main>
+
+<footer>Statistical estimates from past data, not financial advice. Markets can move in ways history does not show.</footer>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/models.js"></script>
+<script src="js/agent.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
